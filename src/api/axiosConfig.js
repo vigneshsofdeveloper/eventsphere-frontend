@@ -2,12 +2,13 @@ import axios from "axios";
 
 const api = axios.create({
   baseURL: "https://eventsphere-backend-96lp.onrender.com/api",
-  timeout: 30000,
+  timeout: 60000,
   headers: {
     "Content-Type": "application/json",
   },
 });
 
+// Attach JWT token to every request
 api.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem("eventsphere-token");
