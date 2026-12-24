@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import "./DashboardOverview.css";
 import api from "../../api/axiosConfig";
@@ -15,6 +16,10 @@ function DashboardOverview({ userName = "User", onNavigate, onResumeBooking }) {
   const organizerEmail = (
     localStorage.getItem("eventsphere-email") || ""
   ).toLowerCase();
+
+  // NORMALIZE BOOKING STATUS
+  const getBookingStatus = (booking) =>
+    String(booking?.status || "").trim().toUpperCase();
 
   // STATE
   const [bookings, setBookings] = useState([]);
@@ -66,11 +71,27 @@ function DashboardOverview({ userName = "User", onNavigate, onResumeBooking }) {
 
           if (controller.signal.aborted) return;
 
-          const bookingList =
-            Array.isArray(bookingResponse.data) ? bookingResponse.data : [];
+          const bookingList = Array.isArray(bookingResponse.data)
+            ? bookingResponse.data
+            : [];
 
-          const eventList =
-            Array.isArray(eventResponse.data) ? eventResponse.data : [];
+          const eventList = Array.isArray(eventResponse.data)
+            ? eventResponse.data
+            : [];
+
+          // DEBUG: VERIFY ACTUAL BOOKING DATA FROM BACKEND
+          console.log("CUSTOMER BOOKINGS FROM API:", bookingList);
+
+          console.table(
+            bookingList.map((booking) => ({
+              bookingId: booking.id,
+              status: booking.status,
+              normalizedStatus: getBookingStatus(booking),
+              eventId: booking.eventId,
+              quantity: booking.quantity,
+              totalAmount: booking.totalAmount,
+            })),
+          );
 
           setBookings(bookingList);
           setEvents(eventList);
@@ -115,13 +136,14 @@ function DashboardOverview({ userName = "User", onNavigate, onResumeBooking }) {
 
           if (controller.signal.aborted) return;
 
-          const bookingList =
-            Array.isArray(bookingResponse.data) ? bookingResponse.data : [];
+          const bookingList = Array.isArray(bookingResponse.data)
+            ? bookingResponse.data
+            : [];
 
-          const eventList =
-            Array.isArray(eventResponse.data) ? eventResponse.data : [];
+          const eventList = Array.isArray(eventResponse.data)
+            ? eventResponse.data
+            : [];
 
-          // Filter events belonging to the logged-in organizer.
           const ownEvents = eventList.filter(
             (event) =>
               (event.organizerEmail || "").toLowerCase() === organizerEmail,
@@ -212,7 +234,7 @@ function DashboardOverview({ userName = "User", onNavigate, onResumeBooking }) {
 
   // ORGANIZER STATISTICS
   const confirmedOrganizerBookings = organizerBookings.filter(
-    (booking) => booking.status === "CONFIRMED",
+    (booking) => getBookingStatus(booking) === "CONFIRMED",
   );
 
   const organizerTotalRevenue = confirmedOrganizerBookings.reduce(
@@ -268,6 +290,14 @@ function DashboardOverview({ userName = "User", onNavigate, onResumeBooking }) {
   const checkAvailability = async (booking) => {
     if (!booking?.id || !booking?.eventId) return;
 
+    if (getBookingStatus(booking) !== "PENDING") {
+      return;
+    }
+
+    if (checkingBookingId !== null) {
+      return;
+    }
+
     setCheckingBookingId(booking.id);
 
     setAvailabilityResults((previous) => ({
@@ -278,7 +308,9 @@ function DashboardOverview({ userName = "User", onNavigate, onResumeBooking }) {
     try {
       const response = await api.get("/events");
 
-      const latestEvents = Array.isArray(response.data) ? response.data : [];
+      const latestEvents = Array.isArray(response.data)
+        ? response.data
+        : [];
 
       const latestEvent = latestEvents.find(
         (event) => Number(event.id) === Number(booking.eventId),
@@ -345,9 +377,9 @@ function DashboardOverview({ userName = "User", onNavigate, onResumeBooking }) {
             requestedTickets,
             event: latestEvent,
             message:
-              availableTickets === 0 ?
-                "Sorry, this event is currently sold out."
-              : `Only ${availableTickets} tickets are available, but you requested ${requestedTickets}.`,
+              availableTickets === 0
+                ? "Sorry, this event is currently sold out."
+                : `Only ${availableTickets} tickets are available, but you requested ${requestedTickets}.`,
           },
         }));
       }
@@ -371,7 +403,7 @@ function DashboardOverview({ userName = "User", onNavigate, onResumeBooking }) {
   // RESUME EXISTING PENDING BOOKING
   const handleContinueToPayment = (booking, result) => {
     if (
-      booking.status !== "PENDING" ||
+      getBookingStatus(booking) !== "PENDING" ||
       !result?.available ||
       !result.event ||
       Number(result.availableTickets) < Number(booking.quantity)
@@ -459,21 +491,21 @@ function DashboardOverview({ userName = "User", onNavigate, onResumeBooking }) {
       <section className="dashboard-welcome">
         <div>
           <span className="dashboard-eyebrow">
-            {isAdmin ?
-              "EVENTSPHERE ADMINISTRATION"
-            : isOrganizer ?
-              "EVENTSPHERE ORGANIZER"
-            : "YOUR EVENTSPHERE"}
+            {isAdmin
+              ? "EVENTSPHERE ADMINISTRATION"
+              : isOrganizer
+                ? "EVENTSPHERE ORGANIZER"
+                : "YOUR EVENTSPHERE"}
           </span>
 
           <h1>Welcome back, {userName}!</h1>
 
           <p>
-            {isAdmin ?
-              "Here's an overview of your EventSphere platform."
-            : isOrganizer ?
-              "Manage your events and monitor your event performance."
-            : "Here's what's happening with your events and bookings."}
+            {isAdmin
+              ? "Here's an overview of your EventSphere platform."
+              : isOrganizer
+                ? "Manage your events and monitor your event performance."
+                : "Here's what's happening with your events and bookings."}
           </p>
         </div>
 
@@ -497,11 +529,11 @@ function DashboardOverview({ userName = "User", onNavigate, onResumeBooking }) {
                   <span>{stat.label}</span>
 
                   <strong>
-                    {loading ?
-                      "..."
-                    : typeof stat.value === "number" ?
-                      stat.value.toLocaleString("en-IN")
-                    : stat.value}
+                    {loading
+                      ? "..."
+                      : typeof stat.value === "number"
+                        ? stat.value.toLocaleString("en-IN")
+                        : stat.value}
                   </strong>
 
                   <small>{stat.change}</small>
@@ -514,16 +546,13 @@ function DashboardOverview({ userName = "User", onNavigate, onResumeBooking }) {
             <div className="dashboard-section-heading">
               <div>
                 <span className="dashboard-eyebrow">PLATFORM MANAGEMENT</span>
-
                 <h2>Admin Overview</h2>
               </div>
             </div>
 
             <div className="dashboard-booking-message">
               <span className="empty-booking-icon">📊</span>
-
               <h3>Manage your EventSphere platform</h3>
-
               <p>
                 Monitor users, events, bookings and revenue from your
                 administration dashboard.
@@ -540,12 +569,9 @@ function DashboardOverview({ userName = "User", onNavigate, onResumeBooking }) {
             {customerStats.map((stat) => (
               <div className="dashboard-stat-card" key={stat.label}>
                 <div className={`stat-icon ${stat.color}`}>{stat.icon}</div>
-
                 <div className="stat-info">
                   <span>{stat.label}</span>
-
                   <strong>{loading ? "..." : stat.value}</strong>
-
                   <small>{stat.change}</small>
                 </div>
               </div>
@@ -557,7 +583,6 @@ function DashboardOverview({ userName = "User", onNavigate, onResumeBooking }) {
             <div className="dashboard-section-heading">
               <div>
                 <span className="dashboard-eyebrow">YOUR ACTIVITY</span>
-
                 <h2>Recent Bookings</h2>
               </div>
 
@@ -569,27 +594,30 @@ function DashboardOverview({ userName = "User", onNavigate, onResumeBooking }) {
               </button>
             </div>
 
-            {loading ?
+            {loading ? (
               <div className="dashboard-booking-message">
                 Loading your bookings...
               </div>
-            : recentBookings.length === 0 ?
+            ) : recentBookings.length === 0 ? (
               <div className="dashboard-booking-message">
                 <span className="empty-booking-icon">🎟️</span>
-
                 <h3>No bookings yet</h3>
-
                 <p>
                   Your event bookings will appear here once you book your first
                   event.
                 </p>
               </div>
-            : <div className="dashboard-booking-list">
+            ) : (
+              <div className="dashboard-booking-list">
                 {recentBookings.map((booking) => {
                   const event = getBookingEvent(booking);
                   const availability = availabilityResults[booking.id];
 
-                  const isPending = booking.status === "PENDING";
+                  const status = getBookingStatus(booking);
+                  const isPending = status === "PENDING";
+                  const isConfirmed = status === "CONFIRMED";
+                  const isCancelled = status === "CANCELLED";
+
                   const isChecking = checkingBookingId === booking.id;
 
                   return (
@@ -602,16 +630,13 @@ function DashboardOverview({ userName = "User", onNavigate, onResumeBooking }) {
 
                         <div className="booking-event-info">
                           <strong>{booking.eventTitle || "Event"}</strong>
-
                           <span>Booking #{booking.id}</span>
                         </div>
 
                         <span
-                          className={`booking-status ${String(
-                            booking.status || "",
-                          ).toLowerCase()}`}
+                          className={`booking-status ${status.toLowerCase()}`}
                         >
-                          {booking.status || "UNKNOWN"}
+                          {status || "UNKNOWN"}
                         </span>
 
                         <strong className="booking-price">
@@ -622,7 +647,6 @@ function DashboardOverview({ userName = "User", onNavigate, onResumeBooking }) {
                       <div className="booking-detail-grid">
                         <div className="booking-detail-item">
                           <span>Event Date & Time</span>
-
                           <strong>
                             {formatDateTime(event?.startDateTime)}
                           </strong>
@@ -630,42 +654,35 @@ function DashboardOverview({ userName = "User", onNavigate, onResumeBooking }) {
 
                         <div className="booking-detail-item">
                           <span>Venue</span>
-
                           <strong>{event?.venue || "Venue unavailable"}</strong>
                         </div>
 
                         <div className="booking-detail-item">
                           <span>Booking Date</span>
-
                           <strong>{formatDateTime(booking.bookingDate)}</strong>
                         </div>
 
                         <div className="booking-detail-item">
                           <span>Ticket Quantity</span>
-
                           <strong>
                             {booking.quantity || 0}{" "}
-                            {Number(booking.quantity) === 1 ?
-                              "Ticket"
-                            : "Tickets"}
+                            {Number(booking.quantity) === 1
+                              ? "Ticket"
+                              : "Tickets"}
                           </strong>
                         </div>
 
                         <div className="booking-detail-item">
                           <span>Booking Status</span>
-
                           <strong
-                            className={`booking-detail-status ${String(
-                              booking.status || "",
-                            ).toLowerCase()}`}
+                            className={`booking-detail-status ${status.toLowerCase()}`}
                           >
-                            {booking.status || "UNKNOWN"}
+                            {status || "UNKNOWN"}
                           </strong>
                         </div>
 
                         <div className="booking-detail-item">
                           <span>Total Amount</span>
-
                           <strong className="booking-detail-amount">
                             {formatPrice(booking.totalAmount)}
                           </strong>
@@ -678,7 +695,6 @@ function DashboardOverview({ userName = "User", onNavigate, onResumeBooking }) {
                           <div className="availability-heading">
                             <div>
                               <strong>Complete Your Booking</strong>
-
                               <p>
                                 Check the latest ticket availability before
                                 continuing to payment.
@@ -698,18 +714,18 @@ function DashboardOverview({ userName = "User", onNavigate, onResumeBooking }) {
                                 isChecking || checkingBookingId !== null
                               }
                             >
-                              {isChecking ?
-                                "Checking Availability..."
-                              : "Check Availability"}
+                              {isChecking
+                                ? "Checking Availability..."
+                                : "Check Availability"}
                             </button>
                           )}
 
                           {availability && (
                             <div
                               className={`availability-result ${
-                                availability.available ? "available" : (
-                                  "unavailable"
-                                )
+                                availability.available
+                                  ? "available"
+                                  : "unavailable"
                               }`}
                             >
                               <p className="availability-message">
@@ -760,11 +776,49 @@ function DashboardOverview({ userName = "User", onNavigate, onResumeBooking }) {
                           )}
                         </div>
                       )}
+
+                      {/* CONFIRMED BOOKING */}
+                      {isConfirmed && (
+                        <div className="booking-availability-section">
+                          <div className="availability-heading">
+                            <div>
+                              <strong>Booking Confirmed</strong>
+                              <p>
+                                Your payment was successful. Your booking is
+                                confirmed.
+                              </p>
+                            </div>
+
+                            <span className="booking-status confirmed">
+                              Paid
+                            </span>
+                          </div>
+                        </div>
+                      )}
+
+                      {/* CANCELLED BOOKING */}
+                      {isCancelled && (
+                        <div className="booking-availability-section">
+                          <div className="availability-heading">
+                            <div>
+                              <strong>Booking Cancelled</strong>
+                              <p>
+                                This booking is cancelled and cannot be paid
+                                again.
+                              </p>
+                            </div>
+
+                            <span className="booking-status cancelled">
+                              Cancelled
+                            </span>
+                          </div>
+                        </div>
+                      )}
                     </article>
                   );
                 })}
               </div>
-            }
+            )}
           </section>
         </>
       )}
@@ -772,7 +826,6 @@ function DashboardOverview({ userName = "User", onNavigate, onResumeBooking }) {
       {/* ORGANIZER DASHBOARD */}
       {isOrganizer && (
         <>
-          {/* ORGANIZER STATISTICS */}
           <section className="dashboard-stats">
             {organizerStats.map((stat) => (
               <div className="dashboard-stat-card" key={stat.label}>
@@ -782,11 +835,11 @@ function DashboardOverview({ userName = "User", onNavigate, onResumeBooking }) {
                   <span>{stat.label}</span>
 
                   <strong>
-                    {loading ?
-                      "..."
-                    : typeof stat.value === "number" ?
-                      stat.value.toLocaleString("en-IN")
-                    : stat.value}
+                    {loading
+                      ? "..."
+                      : typeof stat.value === "number"
+                        ? stat.value.toLocaleString("en-IN")
+                        : stat.value}
                   </strong>
 
                   <small>{stat.change}</small>
@@ -800,7 +853,6 @@ function DashboardOverview({ userName = "User", onNavigate, onResumeBooking }) {
             <div className="dashboard-section-heading">
               <div>
                 <span className="dashboard-eyebrow">ORGANIZER WORKSPACE</span>
-
                 <h2>Manage Your Business</h2>
               </div>
             </div>
@@ -867,7 +919,6 @@ function DashboardOverview({ userName = "User", onNavigate, onResumeBooking }) {
             <div className="dashboard-section-heading">
               <div>
                 <span className="dashboard-eyebrow">YOUR EVENT SCHEDULE</span>
-
                 <h2>Upcoming Events</h2>
               </div>
 
@@ -879,16 +930,14 @@ function DashboardOverview({ userName = "User", onNavigate, onResumeBooking }) {
               </button>
             </div>
 
-            {loading ?
+            {loading ? (
               <div className="dashboard-booking-message">
                 Loading your events...
               </div>
-            : organizerUpcomingEvents.length === 0 ?
+            ) : organizerUpcomingEvents.length === 0 ? (
               <div className="dashboard-booking-message">
                 <span className="empty-booking-icon">🎪</span>
-
                 <h3>No upcoming events</h3>
-
                 <p>Create your next event and it will appear here.</p>
 
                 <button
@@ -898,7 +947,8 @@ function DashboardOverview({ userName = "User", onNavigate, onResumeBooking }) {
                   Create an Event
                 </button>
               </div>
-            : <div className="dashboard-booking-list">
+            ) : (
+              <div className="dashboard-booking-list">
                 {organizerUpcomingEvents
                   .slice()
                   .sort(
@@ -913,7 +963,6 @@ function DashboardOverview({ userName = "User", onNavigate, onResumeBooking }) {
 
                         <div className="booking-event-info">
                           <strong>{event.title}</strong>
-
                           <span>{event.venue || "Venue unavailable"}</span>
                         </div>
                       </div>
@@ -921,26 +970,23 @@ function DashboardOverview({ userName = "User", onNavigate, onResumeBooking }) {
                       <div className="booking-detail-grid">
                         <div className="booking-detail-item">
                           <span>Event Date</span>
-
                           <strong>{formatDateTime(event.startDateTime)}</strong>
                         </div>
 
                         <div className="booking-detail-item">
                           <span>Capacity</span>
-
                           <strong>{event.capacity ?? 0}</strong>
                         </div>
 
                         <div className="booking-detail-item">
                           <span>Available Tickets</span>
-
                           <strong>{event.availableTickets ?? "N/A"}</strong>
                         </div>
                       </div>
                     </article>
                   ))}
               </div>
-            }
+            )}
           </section>
 
           {/* RECENT ORGANIZER BOOKINGS */}
@@ -948,7 +994,6 @@ function DashboardOverview({ userName = "User", onNavigate, onResumeBooking }) {
             <div className="dashboard-section-heading">
               <div>
                 <span className="dashboard-eyebrow">BOOKING ACTIVITY</span>
-
                 <h2>Recent Event Bookings</h2>
               </div>
 
@@ -960,67 +1005,65 @@ function DashboardOverview({ userName = "User", onNavigate, onResumeBooking }) {
               </button>
             </div>
 
-            {loading ?
+            {loading ? (
               <div className="dashboard-booking-message">
                 Loading recent bookings...
               </div>
-            : recentOrganizerBookings.length === 0 ?
+            ) : recentOrganizerBookings.length === 0 ? (
               <div className="dashboard-booking-message">
                 <span className="empty-booking-icon">🎟️</span>
-
                 <h3>No bookings received yet</h3>
-
                 <p>Customer bookings for your events will appear here.</p>
               </div>
-            : <div className="dashboard-booking-list">
-                {recentOrganizerBookings.map((booking) => (
-                  <article className="dashboard-booking-card" key={booking.id}>
-                    <div className="dashboard-booking-row">
-                      <div className="booking-event-icon">🎟️</div>
+            ) : (
+              <div className="dashboard-booking-list">
+                {recentOrganizerBookings.map((booking) => {
+                  const status = getBookingStatus(booking);
 
-                      <div className="booking-event-info">
-                        <strong>{booking.eventTitle || "Event"}</strong>
+                  return (
+                    <article className="dashboard-booking-card" key={booking.id}>
+                      <div className="dashboard-booking-row">
+                        <div className="booking-event-icon">🎟️</div>
 
-                        <span>
-                          Booking #{booking.id} ·{" "}
-                          {booking.customerEmail || "Customer"}
+                        <div className="booking-event-info">
+                          <strong>{booking.eventTitle || "Event"}</strong>
+
+                          <span>
+                            Booking #{booking.id} ·{" "}
+                            {booking.customerEmail || "Customer"}
+                          </span>
+                        </div>
+
+                        <span
+                          className={`booking-status ${status.toLowerCase()}`}
+                        >
+                          {status || "UNKNOWN"}
                         </span>
                       </div>
 
-                      <span
-                        className={`booking-status ${String(
-                          booking.status || "",
-                        ).toLowerCase()}`}
-                      >
-                        {booking.status || "UNKNOWN"}
-                      </span>
-                    </div>
+                      <div className="booking-detail-grid">
+                        <div className="booking-detail-item">
+                          <span>Booking Date</span>
+                          <strong>{formatDateTime(booking.bookingDate)}</strong>
+                        </div>
 
-                    <div className="booking-detail-grid">
-                      <div className="booking-detail-item">
-                        <span>Booking Date</span>
+                        <div className="booking-detail-item">
+                          <span>Tickets</span>
+                          <strong>{booking.quantity || 0}</strong>
+                        </div>
 
-                        <strong>{formatDateTime(booking.bookingDate)}</strong>
+                        <div className="booking-detail-item">
+                          <span>Booking Amount</span>
+                          <strong className="booking-detail-amount">
+                            {formatPrice(booking.totalAmount)}
+                          </strong>
+                        </div>
                       </div>
-
-                      <div className="booking-detail-item">
-                        <span>Tickets</span>
-
-                        <strong>{booking.quantity || 0}</strong>
-                      </div>
-
-                      <div className="booking-detail-item">
-                        <span>Booking Amount</span>
-
-                        <strong className="booking-detail-amount">
-                          {formatPrice(booking.totalAmount)}
-                        </strong>
-                      </div>
-                    </div>
-                  </article>
-                ))}
+                    </article>
+                  );
+                })}
               </div>
-            }
+            )}
           </section>
         </>
       )}
@@ -1029,40 +1072,43 @@ function DashboardOverview({ userName = "User", onNavigate, onResumeBooking }) {
       <section className="dashboard-highlight">
         <div className="highlight-content">
           <span>
-            {isAdmin ?
-              "EVENTSPHERE PLATFORM"
-            : isOrganizer ?
-              "GROW YOUR EVENTS"
-            : "DISCOVER SOMETHING NEW"}
+            {isAdmin
+              ? "EVENTSPHERE PLATFORM"
+              : isOrganizer
+                ? "GROW YOUR EVENTS"
+                : "DISCOVER SOMETHING NEW"}
           </span>
 
           <h2>
-            {isAdmin ?
-              "Your platform. Your overview. Your control."
-            : isOrganizer ?
-              "Create experiences people remember."
-            : "Your next unforgettable experience awaits."}
+            {isAdmin
+              ? "Your platform. Your overview. Your control."
+              : isOrganizer
+                ? "Create experiences people remember."
+                : "Your next unforgettable experience awaits."}
           </h2>
 
           <p>
-            {isAdmin ?
-              "Keep track of platform activity and monitor EventSphere performance."
-            : isOrganizer ?
-              "Manage your events and monitor your financial performance."
-            : "Explore exciting events, discover new experiences, and make memories with EventSphere."
-            }
+            {isAdmin
+              ? "Keep track of platform activity and monitor EventSphere performance."
+              : isOrganizer
+                ? "Manage your events and monitor your financial performance."
+                : "Explore exciting events, discover new experiences, and make memories with EventSphere."}
           </p>
 
           <button
             onClick={() =>
               onNavigate?.(
-                isAdmin ? "finance"
-                : isOrganizer ? "finance"
-                : "bookings",
+                isAdmin
+                  ? "finance"
+                  : isOrganizer
+                    ? "finance"
+                    : "bookings",
               )
             }
           >
-            {isAdmin || isOrganizer ? "Financial Management" : "My Bookings"}
+            {isAdmin || isOrganizer
+              ? "Financial Management"
+              : "My Bookings"}
 
             <span>→</span>
           </button>
