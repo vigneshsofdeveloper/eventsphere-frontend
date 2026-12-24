@@ -1,0 +1,268 @@
+
+/* =========================================
+   EVENTSPHERE - GLOBAL APP STYLES
+========================================= */
+
+:root {
+  --bg-primary: #0b0b14;
+  --bg-secondary: #171727;
+  --bg-card: rgba(23, 23, 39, 0.95);
+  --purple: #8b5cf6;
+  --purple-light: #a78bfa;
+  --cyan: #06b6d4;
+  --text-primary: #f8fafc;
+  --text-secondary: #a1a1aa;
+  --border: rgba(255, 255, 255, 0.08);
+  --gradient: linear-gradient(135deg, #8b5cf6, #06b6d4);
+}
+
+#root {
+  width: 100%;
+  min-height: 100vh;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: inherit;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.app {
+  min-height: 100vh;
+  width: 100%;
+  overflow: hidden;
+  color: var(--text-primary);
+  background:
+    radial-gradient(
+      ellipse at 75% 20%,
+      rgba(139, 92, 246, 0.12),
+      transparent 35%
+    ),
+    radial-gradient(
+      ellipse at 15% 70%,
+      rgba(6, 182, 212, 0.06),
+      transparent 35%
+    ),
+    var(--bg-primary);
+}
+
+/* =========================================
+   EVENTS SECTION
+========================================= */
+
+.events-section {
+  padding: 100px 8%;
+  text-align: center;
+  border-top: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.015);
+}
+
+.section-tag {
+  display: inline-block;
+  color: var(--cyan);
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 2px;
+}
+
+.events-section h2 {
+  margin-top: 17px;
+  font-size: clamp(28px, 4vw, 42px);
+  font-weight: 800;
+  letter-spacing: -1px;
+}
+
+.events-section > p {
+  margin-top: 15px;
+  color: var(--text-secondary);
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.event-placeholder {
+  max-width: 1000px;
+  min-height: 180px;
+  margin: 50px auto 0;
+  padding: 55px 25px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border: 1px dashed rgba(139, 92, 246, 0.35);
+  border-radius: 18px;
+  background: rgba(139, 92, 246, 0.04);
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+/* =========================================
+   FOOTER
+========================================= */
+
+.footer {
+  min-height: 170px;
+  padding: 40px 8%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px;
+  border-top: 1px solid var(--border);
+  background: rgba(11, 11, 20, 0.95);
+}
+
+.footer p {
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.footer > span {
+  color: #71717a;
+  font-size: 11px;
+}
+
+/* =========================================
+   TABLET
+========================================= */
+
+@media (max-width: 1024px) {
+  .events-section {
+    padding: 80px 5%;
+  }
+
+  .footer {
+    padding: 35px 5%;
+  }
+}
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media (max-width: 768px) {
+  .events-section {
+    padding: 70px 6%;
+  }
+
+  .footer {
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+  }
+}
+
+/* =========================================
+   SMALL MOBILE
+========================================= */
+
+@media (max-width: 480px) {
+  .events-section {
+    padding: 60px 5%;
+  }
+
+  .events-section h2 {
+    font-size: 27px;
+  }
+
+  .event-placeholder {
+    padding: 35px 15px;
+    font-size: 12px;
+  }
+
+  .footer {
+    padding: 30px 5%;
+  }
+}
+
+
+/* =================================
+   PREMIUM EVENTS SECTION
+================================= */
+
+.events-section {
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 100px 7%;
+}
+
+.events-heading {
+  max-width: 650px;
+  margin: 0 auto 48px;
+  text-align: center;
+}
+
+.section-tag {
+  display: inline-block;
+  margin-bottom: 16px;
+  color: #a78bfa;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.events-heading h2 {
+  margin-bottom: 15px;
+  color: #f8fafc;
+  font-size: clamp(28px, 4vw, 42px);
+  font-weight: 800;
+  letter-spacing: -1.2px;
+}
+
+.events-heading p {
+  color: #a1a1aa;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+/* Responsive card grid */
+
+.events-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+  width: 100%;
+}
+
+/* Tablet */
+
+@media (max-width: 1024px) {
+  .events-section {
+    padding: 80px 5%;
+  }
+
+  .events-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+  }
+}
+
+/* Mobile */
+
+@media (max-width: 600px) {
+  .events-section {
+    padding: 65px 5%;
+  }
+
+  .events-heading {
+    margin-bottom: 32px;
+  }
+
+  .events-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+  }
+}

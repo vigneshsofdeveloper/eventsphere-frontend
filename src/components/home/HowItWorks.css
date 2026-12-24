@@ -1,0 +1,253 @@
+
+/* =========================================
+   HOW EVENTSPHERE WORKS
+========================================= */
+
+.how-it-works-section {
+  width: 100%;
+  padding: 85px 24px;
+  box-sizing: border-box;
+  background:
+    radial-gradient(
+      ellipse at 50% 0%,
+      rgba(139, 92, 246, 0.09),
+      transparent 65%
+    );
+}
+
+.how-it-works-container {
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+/* HEADING */
+
+.how-it-works-heading {
+  text-align: center;
+  max-width: 700px;
+  margin: 0 auto 48px;
+}
+
+.how-it-works-tag {
+  color: #06b6d4;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.how-it-works-heading h2 {
+  margin: 12px 0;
+  color: var(--text-primary, #fff);
+  font-size: clamp(28px, 4vw, 42px);
+  font-weight: 800;
+}
+
+.how-it-works-heading h2 span {
+  background: linear-gradient(90deg, #8b5cf6, #06b6d4);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.how-it-works-heading p {
+  margin: 0;
+  color: var(--text-secondary, #aaa);
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+/* STEP GRID */
+
+.how-it-works-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+/* STEP CARD */
+
+.how-step-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 275px;
+  padding: 28px;
+  overflow: hidden;
+  box-sizing: border-box;
+
+  background: rgba(23, 23, 39, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 20px;
+
+  transition:
+    transform 0.3s ease,
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.how-step-card:hover {
+  transform: translateY(-7px);
+  border-color: rgba(139, 92, 246, 0.55);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.2);
+}
+
+.how-step-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.how-step-number {
+  color: rgba(255, 255, 255, 0.2);
+  font-size: 34px;
+  font-weight: 800;
+}
+
+.how-step-icon {
+  width: 58px;
+  height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 16px;
+  font-size: 27px;
+}
+
+.step-icon-1 {
+  color: #a78bfa;
+  background: rgba(139, 92, 246, 0.15);
+}
+
+.step-icon-2 {
+  color: #67e8f9;
+  background: rgba(6, 182, 212, 0.15);
+}
+
+.step-icon-3 {
+  color: #c4b5fd;
+  background: rgba(139, 92, 246, 0.15);
+}
+
+/* CONTENT */
+
+.how-step-content {
+  margin-top: 30px;
+}
+
+.how-step-content h3 {
+  margin: 0 0 12px;
+  color: #fff;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.how-step-content p {
+  margin: 0;
+  color: var(--text-secondary, #aaa);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+/* BOTTOM */
+
+.how-step-bottom {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: auto;
+  padding-top: 25px;
+}
+
+.how-step-bottom > span:first-child {
+  color: #8b5cf6;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.how-step-line {
+  flex: 1;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+/* =========================================
+   TABLET
+========================================= */
+
+@media (max-width: 900px) {
+  .how-it-works-section {
+    padding: 70px 22px;
+  }
+
+  .how-it-works-grid {
+    gap: 16px;
+  }
+
+  .how-step-card {
+    padding: 22px;
+  }
+
+  .how-step-content h3 {
+    font-size: 17px;
+  }
+}
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media (max-width: 650px) {
+  .how-it-works-section {
+    padding: 55px 16px;
+  }
+
+  .how-it-works-heading {
+    margin-bottom: 32px;
+  }
+
+  .how-it-works-heading p {
+    font-size: 13px;
+  }
+
+  .how-it-works-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .how-step-card {
+    min-height: 245px;
+    padding: 24px;
+  }
+
+  .how-step-content {
+    margin-top: 23px;
+  }
+
+  .how-step-content h3 {
+    font-size: 19px;
+  }
+}
+
+/* SMALL MOBILE */
+
+@media (max-width: 360px) {
+  .how-it-works-section {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .how-step-card {
+    padding: 19px;
+  }
+}
+
+/* REDUCED MOTION */
+
+@media (prefers-reduced-motion: reduce) {
+  .how-step-card {
+    transition: none;
+  }
+}
