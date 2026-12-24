@@ -1,8 +1,8 @@
 import axios from "axios";
 
 const api = axios.create({
-  baseURL: "http://localhost:8080/api",
-  timeout: 15000,
+  baseURL: "https://eventsphere-backend-96lp.onrender.com/api",
+  timeout: 30000,
   headers: {
     "Content-Type": "application/json",
   },
